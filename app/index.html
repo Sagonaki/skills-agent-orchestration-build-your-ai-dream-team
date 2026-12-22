@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A clear, contributor-friendly view of project health and recent activity.">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <div class="header-copy">
+        <p class="eyebrow">Operations overview</p>
+        <h1>Project Pulse</h1>
+        <p class="intro">A calm, current view of the work moving the team forward.</p>
+      </div>
+      <div class="project-count" aria-live="polite">
+        <span class="count-label">Tracking</span>
+        <strong id="project-count">—</strong>
+        <span class="count-label">projects</span>
+      </div>
+    </header>
+
+    <section class="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="visually-hidden">Project summary</h2>
+      <div class="metric">
+        <span class="metric-label">Active</span>
+        <strong id="active-count">—</strong>
+        <span class="metric-note">in motion</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Needs attention</span>
+        <strong id="attention-count">—</strong>
+        <span class="metric-note">at risk</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Complete</span>
+        <strong id="complete-count">—</strong>
+        <span class="metric-note">wrapped up</span>
+      </div>
+    </section>
+
+    <section class="projects-section" aria-labelledby="projects-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Team focus</p>
+          <h2 id="projects-heading">Projects</h2>
+        </div>
+        <p id="updated-label" class="updated-label">Loading project data…</p>
+      </div>
+      <div id="project-list" class="project-grid" aria-live="polite">
+        <div class="state-message loading-state" role="status">
+          <span class="loading-mark" aria-hidden="true"></span>
+          <span>Loading projects…</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const projectList = document.querySelector("#project-list");
+    const projectCount = document.querySelector("#project-count");
+    const activeCount = document.querySelector("#active-count");
+    const attentionCount = document.querySelector("#attention-count");
+    const completeCount = document.querySelector("#complete-count");
+    const updatedLabel = document.querySelector("#updated-label");
+
+    function text(value, fallback) {
+      return typeof value === "string" && value.trim() ? value.trim() : fallback;
+    }
+
+    function addDetail(parent, label, value, className) {
+      const item = document.createElement("div");
+      item.className = "detail";
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const description = document.createElement("dd");
+      description.textContent = value;
+      if (className) description.className = className;
+      item.append(term, description);
+      parent.append(item);
+    }
+
+    function createProjectCard(project) {
+      const card = document.createElement("article");
+      card.className = "project-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = text(project.name, "Untitled project");
+      card.append(heading);
+
+      const owner = document.createElement("p");
+      owner.className = "owner";
+      owner.textContent = "Owner: " + text(project.owner, "Unassigned");
+      card.append(owner);
+
+      if (project.summary) {
+        const summary = document.createElement("p");
+        summary.className = "project-summary";
+        summary.textContent = text(project.summary, "");
+        card.append(summary);
+      }
+
+      const details = document.createElement("dl");
+      details.className = "project-details";
+      const status = text(project.status, "Unknown");
+      const priority = text(project.priority, "Unspecified");
+      addDetail(details, "Status", status, "badge badge-status status-" + status.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+      addDetail(details, "Recent activity", text(project.recentActivity, "No recent activity"), "");
+      addDetail(details, "Priority", priority, "badge badge-priority priority-" + priority.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+      card.append(details);
+      return card;
+    }
+
+    function showState(message, isError) {
+      projectList.replaceChildren();
+      const state = document.createElement("div");
+      state.className = "state-message" + (isError ? " error-state" : "");
+      state.setAttribute("role", isError ? "alert" : "status");
+      state.textContent = message;
+      projectList.append(state);
+      updatedLabel.textContent = isError ? "Unable to update" : "No projects to show";
+    }
+
+    function renderDashboard(data) {
+      if (!data || !Array.isArray(data.projects)) {
+        throw new Error("Project data must contain a projects array.");
+      }
+      const projects = data.projects;
+      projectCount.textContent = projects.length;
+      activeCount.textContent = projects.filter((project) => String(project.status).toLowerCase() === "active").length;
+      attentionCount.textContent = projects.filter((project) => String(project.status).toLowerCase() === "at risk").length;
+      completeCount.textContent = projects.filter((project) => String(project.status).toLowerCase() === "complete").length;
+
+      if (!projects.length) {
+        showState("There are no projects to display yet.", false);
+        return;
+      }
+      projectList.replaceChildren(...projects.map(createProjectCard));
+      updatedLabel.textContent = "Live project snapshot";
+    }
+
+    fetch("project-data.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("Project data request failed.");
+        return response.json();
+      })
+      .then(renderDashboard)
+      .catch(() => showState("Project data could not be loaded. Please try again.", true));
+  </script>
+</body>
+</html>

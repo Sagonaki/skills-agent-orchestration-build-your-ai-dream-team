@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Maya Chen",
+      "status": "Active",
+      "recentActivity": "Welcome flow review completed yesterday",
+      "priority": "High",
+      "summary": "Making the first contribution path clear, friendly, and easy to repeat."
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Jon Bell",
+      "status": "At risk",
+      "recentActivity": "Token migration is awaiting accessibility review",
+      "priority": "High",
+      "summary": "Bringing shared components and visual tokens into one dependable system."
+    },
+    {
+      "name": "Release Automation",
+      "owner": "Priya Shah",
+      "status": "Active",
+      "recentActivity": "Staging pipeline cutover scheduled for Friday",
+      "priority": "Medium",
+      "summary": "Reducing manual release steps so every team can ship with confidence."
+    },
+    {
+      "name": "Documentation Cleanup",
+      "owner": "Alex Rivera",
+      "status": "Complete",
+      "recentActivity": "Search and navigation updates published this week",
+      "priority": "Low",
+      "summary": "Keeping the knowledge base useful, findable, and ready for new contributors."
+    }
+  ]
+}
